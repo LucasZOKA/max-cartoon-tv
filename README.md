@@ -4,7 +4,7 @@
 
 Aplicativo desktop para Windows desenvolvido em Node.js + **Castlabs Electron** (`+wvcus` com Widevine CDM) que transforma o catálogo oficial da Max / HBO Max em um **canal de TV linear 24h**, com identidade visual inspirada na era **Check It (2010)** do Cartoon Network.
 
-> Este projeto apenas controla a página oficial da Max dentro de uma `WebContentsView` autenticada pelo próprio usuário. Não realiza download, proxy nem contorno de DRM.
+> Este projeto apenas controla a página oficial da Max dentro de uma `WebContentsView` autenticada pelo próprio usuário, ou seja, você precisa da sua própria conta com uma assinatura ativa HBO MAX (independente de qual tier seja). Não realiza download, proxy nem contorno de DRM.
 
 ---
 
