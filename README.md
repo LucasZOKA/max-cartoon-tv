@@ -1,5 +1,7 @@
 # Cartoon TV — Canal Linear Pessoal para HBO Max
 
+*[Prefer English? Jump to the English Guide below.](#english-guide)*
+
 Aplicativo desktop para Windows desenvolvido em Node.js + **Castlabs Electron** (`+wvcus` com Widevine CDM) que transforma o catálogo oficial da Max / HBO Max em um **canal de TV linear 24h**, com identidade visual inspirada na era **Check It (2010)** do Cartoon Network.
 
 > Este projeto apenas controla a página oficial da Max dentro de uma `WebContentsView` autenticada pelo próprio usuário. Não realiza download, proxy nem contorno de DRM.
@@ -35,6 +37,16 @@ Aplicativo desktop para Windows desenvolvido em Node.js + **Castlabs Electron** 
 
 ---
 
+## Dica: Áudio em Português (ou outro idioma)
+
+Caso algum episódio comece em inglês e você queira assistir em **Português (Brasil)**:
+
+1. Pressione **`Ctrl+Shift+U`** durante a reprodução para reexibir os controles nativos da HBO Max.
+2. Abra o menu de **Áudio e Legendas** da própria HBO Max e selecione **Português (Brasil)** *(basta fazer isso **apenas 1 vez**, pois a Max salva a preferência no seu perfil)*.
+3. Pressione **`Ctrl+Shift+U`** novamente para voltar ao modo TV limpo.
+
+---
+
 ## Atalhos de Teclado
 
 | Atalho | Ação |
@@ -53,6 +65,8 @@ Aplicativo desktop para Windows desenvolvido em Node.js + **Castlabs Electron** 
 ---
 
 ## Instalação e Execução (Windows x64)
+
+Você pode baixar o instalador (`Cartoon TV Setup 1.0.0.exe`) ou a versão portátil (`CartoonTV-Portable-1.0.0-x64.exe`) diretamente na aba **Releases**, ou rodar pelo código-fonte:
 
 ```powershell
 # 1. Instalar dependências (Castlabs Electron v45.5.0+wvcus + electron-builder)
@@ -96,3 +110,70 @@ npm run build:from-unpacked
 - `programming.json` — Regras de faixas de horário por dia da semana.
 - `extractEpisodes.js` — Script opcional para colar manualmente no Console do DevTools.
 - `build/icon.ico` — Ícone multi-resolução para o executável Windows.
+
+---
+
+<a id="english-guide"></a>
+
+## English Guide
+
+**Cartoon TV** is a Windows desktop application built with Node.js and **Castlabs Electron** (`+wvcus` with Widevine CDM support) that turns your official **Max / HBO Max** subscription into a personal 24/7 linear TV channel inspired by Cartoon Network's **Check It (2010)** era.
+
+> **Disclaimer:** This app only controls the official Max web player inside an authenticated `WebContentsView`. It never downloads, proxies, or bypasses DRM.
+
+### Quick Start (Windows x64)
+
+1. **Download from Releases** (easiest): grab either `Cartoon TV Setup 1.0.0.exe` (installer) or `CartoonTV-Portable-1.0.0-x64.exe` (no install needed).
+2. **First Launch:** sign in to your Max / HBO Max account once. Your session is stored locally in `%APPDATA%\max-cartoon-tv` (or `./userData` in dev mode) using a persistent `persist:max` partition.
+3. **Enjoy 24/7 Linear TV:** the app ships with a pre-built catalog (`catalog.json`) and weekly time-of-day blocks (`programming.json`) covering morning classics, afternoon comedies, evening action, and late-night/Adult Swim blocks.
+
+### Changing Audio / Subtitle Language
+
+If an episode starts in a different language than you prefer:
+
+1. Press **`Ctrl+Shift+U`** during playback to temporarily reveal HBO Max's native player controls.
+2. Open Max's **Audio & Subtitles** menu and select your preferred language *(you only need to do this **once**, as Max saves the choice to your profile)*.
+3. Press **`Ctrl+Shift+U`** again to hide the native controls and return to clean TV mode.
+
+*(Note: episodes in the bundled `catalog.json` use Brazilian HBO Max watch URLs. If a show has a different URL in your region, open any season page inside the app with `Ctrl+Shift+H`, scroll through the episode list, and press `Ctrl+Shift+E` to automatically capture your region's episodes into `catalog.json`.)*
+
+### Keyboard Shortcuts
+
+| Shortcut | Action |
+|---|---|
+| `Tab` or `G` | Show/hide the **"Now / Up Next"** lower-third guide |
+| `ArrowUp` / `ArrowDown` or Mouse Wheel | Adjust volume (`±5%`) with TV OSD |
+| `M` | Toggle mute |
+| `Ctrl+Shift+T` | Resync immediately with the live daily schedule |
+| `Ctrl+Shift+N` | Open the 2-step "Real TV" confirmation modal to skip to the next episode |
+| `Ctrl+Shift+U` | Temporarily toggle HBO Max's native player controls on/off |
+| `Ctrl+Shift+E` | Capture rendered episodes from the currently open Max season page into `catalog.json` |
+| `Ctrl+Shift+H` | Navigate to Max home page |
+| `F11` | Toggle fullscreen |
+| `F12` or `Ctrl+Shift+I` | Toggle detached DevTools for the player view |
+
+### Running & Building from Source
+
+```powershell
+# Install dependencies (Castlabs Electron v45.5.0+wvcus + electron-builder)
+npm install
+
+# Run in development mode
+npm start
+
+# Build Windows x64 NSIS installer + portable .exe (outputs to dist/)
+npm run build:win
+
+# Optional: production Widevine VMP signing via castLabs EVS
+python -m pip install castlabs-evs
+python -m castlabs_evs.account signup
+npm run build:dir
+python -m castlabs_evs.vmp sign-pkg .\dist\win-unpacked
+npm run build:from-unpacked
+```
+
+### Customizing Your Channel
+
+- **`catalog.json`:** episodes grouped by series in `camelCase` (`{ id, showTitle, episodeTitle, url, durationSeconds }`). Adding new seasons via `Ctrl+Shift+E` automatically deduplicates by URL.
+- **`programming.json`:** map which series air in each time block (`manha` 06:00–12:00, `tarde` 12:00–18:00, `acao` 18:00–22:00, `noite` 22:00–06:00) for every day of the week.
+- **Anti-Repetition (`userData/history.json`):** episodes watched past 80% or to completion are recorded in `watchedToday` so they will not repeat on the same day when reopening the app or resyncing (`Ctrl+Shift+T`), and recent days' history is deprioritized on following days.
