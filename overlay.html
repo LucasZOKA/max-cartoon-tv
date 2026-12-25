@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cartoon TV Overlay</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      pointer-events: none;
+      user-select: none;
+      font-family: "Segoe UI", "Arial Narrow", Arial, Helvetica, sans-serif;
+    }
+
+    .channelBadge {
+      position: fixed;
+      top: 24px;
+      left: 26px;
+      background: rgba(13, 13, 13, 0.88);
+      color: #ffffff;
+      border-left: 3px solid #ffd200;
+      border-radius: 0;
+      padding: 7px 14px;
+      font-family: "Consolas", "Segoe UI", monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateX(-14px);
+      transition: opacity 150ms ease, transform 150ms ease;
+    }
+
+    .channelBadgeVisible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .watermark {
+      position: fixed;
+      top: 22px;
+      right: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      opacity: 0.62;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.72));
+      transform: translateY(calc(100vh - 46px - 100%));
+      transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .watermarkTop {
+      transform: translateY(0);
+    }
+
+    .watermarkSquares {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .watermarkBlock {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      font-family: "Archivo Black", "Impact", "Arial Black", sans-serif;
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1;
+      border-radius: 0;
+    }
+
+    .watermarkBlockDark {
+      background: #0d0d0d;
+      color: #ffffff;
+    }
+
+    .watermarkBlockLight {
+      background: #ffffff;
+      color: #0d0d0d;
+    }
+
+    .watermarkLabel {
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+
+    .volumeDock {
+      position: fixed;
+      left: 26px;
+      bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #0d0d0d;
+      border-top: 3px solid #ffd200;
+      border-radius: 0;
+      padding: 8px 10px;
+      color: #ffffff;
+      pointer-events: auto;
+      opacity: 0;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+      transform: translateY(0);
+      transition: opacity 220ms ease, transform 150ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .volumeDockRaised {
+      transform: translateY(-118px);
+    }
+
+    .volumeDockActive {
+      opacity: 1;
+    }
+
+    .skipConfirmBackdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 150ms ease, visibility 150ms ease;
+      z-index: 30;
+    }
+
+    .skipConfirmBackdropVisible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .skipConfirmModal {
+      width: min(460px, calc(100vw - 48px));
+      background: #0d0d0d;
+      border-top: 4px solid #ffd200;
+      border-right: 2px solid rgba(255, 255, 255, 0.16);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.16);
+      border-left: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 0;
+      color: #ffffff;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.85);
+      transform: translateY(10px);
+      transition: transform 150ms ease;
+    }
+
+    .skipConfirmBackdropVisible .skipConfirmModal {
+      transform: translateY(0);
+    }
+
+    .skipConfirmHeader {
+      background: #00aeef;
+      color: #0d0d0d;
+      padding: 7px 18px;
+      font-family: "Archivo Black", "Impact", "Arial Narrow", sans-serif;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .skipConfirmBody {
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .skipConfirmTitle {
+      font-family: "Archivo Black", "Impact", "Arial Black", sans-serif;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #ffd200;
+      line-height: 1.15;
+    }
+
+    .skipConfirmMessage {
+      font-size: 15px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .skipConfirmActions {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .skipConfirmBtn {
+      appearance: none;
+      border-radius: 0;
+      padding: 10px 20px;
+      font-family: "Archivo Black", "Impact", "Arial Narrow", sans-serif;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    .skipConfirmBtnNo {
+      background: #ffd200;
+      color: #0d0d0d;
+      border: 2px solid #ffd200;
+    }
+
+    .skipConfirmBtnNo:hover {
+      background: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .skipConfirmBtnYes {
+      background: transparent;
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .skipConfirmBtnYes:hover {
+      background: #00aeef;
+      border-color: #00aeef;
+      color: #0d0d0d;
+    }
+
+    .volumeMuteButton {
+      appearance: none;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: #ffd200;
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .volumeMuteButtonMuted {
+      color: #00aeef;
+    }
+
+    .volumeDrawer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-width 150ms ease, opacity 150ms ease;
+    }
+
+    .volumeDockActive .volumeDrawer {
+      max-width: 210px;
+      opacity: 1;
+    }
+
+    .volumeSliderWrap {
+      position: relative;
+      width: 122px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+    }
+
+    .volumeTrack {
+      position: relative;
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 0;
+    }
+
+    .volumeTrackFill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 80%;
+      background: #ffd200;
+    }
+
+    .volumeTrackTicks {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 10px,
+        #0d0d0d 10px,
+        #0d0d0d 12px
+      );
+      pointer-events: none;
+    }
+
+    .volumeRangeInput {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .volumeValue {
+      min-width: 44px;
+      text-align: right;
+      font-family: "Consolas", "Segoe UI", monospace;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      text-transform: uppercase;
+    }
+
+    .volumeOsd {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translate(-50%, -120%);
+      background: #0d0d0d;
+      border-top: 4px solid #ffd200;
+      border-radius: 0;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #ffffff;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72);
+      opacity: 0;
+      transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), opacity 150ms ease;
+    }
+
+    .volumeOsdVisible {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    .volumeOsdLabel {
+      font-family: "Archivo Black", "Impact", "Arial Narrow", sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #ffd200;
+      text-transform: uppercase;
+      min-width: 42px;
+    }
+
+    .volumeOsdBars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 16px;
+    }
+
+    .volumeOsdSegment {
+      width: 8px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 0;
+    }
+
+    .volumeOsdSegmentFilled {
+      background: #ffd200;
+    }
+
+    .volumeOsdSegmentMuted {
+      background: #00aeef;
+    }
+
+    .volumeOsdPercent {
+      font-family: "Consolas", "Segoe UI", monospace;
+      font-size: 14px;
+      font-weight: 800;
+      min-width: 46px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .catalogToast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translate(-50%, -140%);
+      background: #0d0d0d;
+      border-top: 4px solid #ffd200;
+      border-radius: 0;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #ffffff;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.78);
+      opacity: 0;
+      transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), opacity 150ms ease;
+      max-width: calc(100vw - 64px);
+    }
+
+    .catalogToastVisible {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    .catalogToastBadge {
+      background: #00aeef;
+      color: #0d0d0d;
+      padding: 2px 8px;
+      font-family: "Archivo Black", "Impact", "Arial Narrow", sans-serif;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .catalogToastWarning .catalogToastBadge {
+      background: #ffd200;
+    }
+
+    .catalogToastError .catalogToastBadge {
+      background: #ff3b30;
+      color: #ffffff;
+    }
+
+    .catalogToastText {
+      font-family: "Archivo Black", "Impact", "Arial Narrow", sans-serif;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .upNextBumper {
+      position: fixed;
+      right: 0;
+      bottom: 132px;
+      width: min(390px, calc(100vw - 32px));
+      background: #0d0d0d;
+      border-top: 4px solid #ffd200;
+      border-left: 4px solid #00aeef;
+      border-radius: 0;
+      color: #ffffff;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72);
+      transform: translateX(105%);
+      transition: transform 150ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .upNextBumperVisible {
+      transform: translateX(0);
+    }
+
+    .upNextBumperHeader {
+      background: #00aeef;
+      color: #ffffff;
+      padding: 6px 16px;
+      font-family: "Archivo Black", "Impact", "Arial Narrow", sans-serif;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .upNextBumperBody {
+      padding: 12px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .upNextBumperShow {
+      font-family: "Archivo Black", "Impact", "Arial Black", sans-serif;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #ffd200;
+      line-height: 1.1;
+    }
+
+    .upNextBumperEpisode {
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lowerThird {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-radius: 0;
+      transform: translateY(115%);
+      transition: transform 150ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .lowerThirdVisible {
+      transform: translateY(0);
+    }
+
+    .nextHeaderRow {
+      display: flex;
+      justify-content: flex-end;
+      padding-right: 26px;
+    }
+
+    .nextHeaderTag {
+      background: #00aeef;
+      color: #ffffff;
+      padding: 6px 18px 5px 28px;
+      font-family: "Archivo Black", "Impact", "Arial Narrow", sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      max-width: 46vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .lowerThirdBar {
+      background: #0d0d0d;
+      border-top: 4px solid #ffd200;
+      border-radius: 0;
+      padding: 14px 26px 16px;
+      display: grid;
+      grid-template-columns: minmax(260px, 1.35fr) minmax(240px, 1fr) minmax(220px, 0.78fr);
+      align-items: center;
+      gap: 24px;
+      color: #ffffff;
+    }
+
+    .nowColumn {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nowHeadline {
+      font-family: "Archivo Black", "Impact", "Arial Black", sans-serif;
+      font-size: clamp(20px, 2.3vw, 31px);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nowPrefix {
+      color: #ffd200;
+      margin-right: 6px;
+    }
+
+    .nowShowName {
+      color: #ffffff;
+    }
+
+    .nowEpisodeTitle {
+      font-size: clamp(13px, 1.15vw, 16px);
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.9);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .progressColumn {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .clockRow,
+    .counterRow {
+      display: flex;
+      justify-content: flex-end;
+      font-family: "Consolas", "Segoe UI", monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.8);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
+    }
+
+    .rulerTrack {
+      position: relative;
+      width: 100%;
+      height: 14px;
+      display: flex;
+      align-items: center;
+    }
+
+    .rulerLine {
+      position: relative;
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .rulerTicks {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.4) 0px,
+        rgba(255, 255, 255, 0.4) 2px,
+        transparent 2px,
+        transparent 10%
+      );
+      height: 10px;
+      top: 2px;
+      pointer-events: none;
+    }
+
+    .rulerFill {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 4px;
+      width: 0%;
+      background: #ffd200;
+      transition: width 250ms linear;
+    }
+
+    .rulerPlayhead {
+      position: absolute;
+      top: 0;
+      left: 0%;
+      width: 3px;
+      height: 14px;
+      background: #ffd200;
+      transform: translateX(-50%);
+      transition: left 250ms linear;
+    }
+
+    .nextColumn {
+      background: #00aeef;
+      color: #0d0d0d;
+      border-radius: 0;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      min-height: 62px;
+      min-width: 0;
+    }
+
+    .nextBoxTop {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #0d0d0d;
+    }
+
+    .nextBoxShow {
+      font-family: "Archivo Black", "Impact", "Arial Black", sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nextBoxEpisode {
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(13, 13, 13, 0.85);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <div id="channelBadge" class="channelBadge" aria-live="polite">CANAL 01 | CN VINTAGE</div>
+
+  <div id="watermark" class="watermark" aria-hidden="true">
+    <div class="watermarkSquares">
+      <span class="watermarkBlock watermarkBlockDark">C</span>
+      <span class="watermarkBlock watermarkBlockLight">N</span>
+    </div>
+    <span class="watermarkLabel">CARTOON TV</span>
+  </div>
+
+  <div id="volumeOsd" class="volumeOsd" aria-live="polite">
+    <span id="volumeOsdLabel" class="volumeOsdLabel">VOL</span>
+    <div id="volumeOsdBars" class="volumeOsdBars"></div>
+    <span id="volumeOsdPercent" class="volumeOsdPercent">80%</span>
+  </div>
+
+  <div id="catalogToast" class="catalogToast" aria-live="polite">
+    <span class="catalogToastBadge">CN</span>
+    <span id="catalogToastText" class="catalogToastText">CATÁLOGO ATUALIZADO</span>
+  </div>
+
+  <div id="volumeDock" class="volumeDock" aria-label="Controle de volume">
+    <button id="volumeMuteButton" class="volumeMuteButton" type="button" title="Mudo (M)">
+      <svg id="volumeIconOn" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+      </svg>
+      <svg id="volumeIconMuted" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="display: none;" aria-hidden="true">
+        <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+      </svg>
+    </button>
+    <div class="volumeDrawer">
+      <div class="volumeSliderWrap">
+        <div class="volumeTrack">
+          <div id="volumeTrackFill" class="volumeTrackFill"></div>
+          <div class="volumeTrackTicks"></div>
+        </div>
+        <input id="volumeRangeInput" class="volumeRangeInput" type="range" min="0" max="100" step="1" value="80" aria-label="Volume" />
+      </div>
+      <span id="volumeValue" class="volumeValue">80%</span>
+    </div>
+  </div>
+
+  <div id="skipConfirmBackdrop" class="skipConfirmBackdrop" role="dialog" aria-modal="true" aria-labelledby="skipConfirmTitle">
+    <div class="skipConfirmModal">
+      <div class="skipConfirmHeader">
+        <span>AVISO DE TV REAL</span>
+        <span>CN</span>
+      </div>
+      <div class="skipConfirmBody">
+        <div id="skipConfirmTitle" class="skipConfirmTitle">PULAR EPISÓDIO?</div>
+        <p id="skipConfirmMessage" class="skipConfirmMessage"></p>
+        <div class="skipConfirmActions">
+          <button id="skipConfirmNo" class="skipConfirmBtn skipConfirmBtnNo" type="button">NÃO</button>
+          <button id="skipConfirmYes" class="skipConfirmBtn skipConfirmBtnYes" type="button">SIM</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside id="upNextBumper" class="upNextBumper" aria-live="polite">
+    <div class="upNextBumperHeader">
+      <span id="upNextBumperCountdown">A SEGUIR EM 35S</span>
+      <span>CN</span>
+    </div>
+    <div class="upNextBumperBody">
+      <div id="upNextBumperShow" class="upNextBumperShow"></div>
+      <div id="upNextBumperEpisode" class="upNextBumperEpisode"></div>
+    </div>
+  </aside>
+
+  <section id="lowerThird" class="lowerThird" aria-live="polite">
+    <div class="nextHeaderRow">
+      <div id="nextHeaderTag" class="nextHeaderTag">A SEGUIR: ---</div>
+    </div>
+    <div class="lowerThirdBar">
+      <div class="nowColumn">
+        <div class="nowHeadline">
+          <span class="nowPrefix">AGORA:</span>
+          <span id="nowShowTitle" class="nowShowName">CARREGANDO...</span>
+        </div>
+        <div id="nowEpisodeTitle" class="nowEpisodeTitle"></div>
+      </div>
+
+      <div class="progressColumn">
+        <div id="localClock" class="clockRow">00:00</div>
+        <div class="rulerTrack">
+          <div class="rulerLine"></div>
+          <div class="rulerTicks"></div>
+          <div id="rulerFill" class="rulerFill"></div>
+          <div id="rulerPlayhead" class="rulerPlayhead"></div>
+        </div>
+        <div id="timeCounter" class="counterRow">00:00 / 00:00</div>
+      </div>
+
+      <div class="nextColumn">
+        <div class="nextBoxTop">
+          <span>A SEGUIR</span>
+          <span id="nextRemaining">EM 00:00</span>
+        </div>
+        <div id="nextBoxShow" class="nextBoxShow">---</div>
+        <div id="nextBoxEpisode" class="nextBoxEpisode"></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const channelBadge = document.getElementById('channelBadge');
+    const watermark = document.getElementById('watermark');
+    const volumeOsd = document.getElementById('volumeOsd');
+    const volumeOsdLabel = document.getElementById('volumeOsdLabel');
+    const volumeOsdBars = document.getElementById('volumeOsdBars');
+    const volumeOsdPercent = document.getElementById('volumeOsdPercent');
+    const catalogToast = document.getElementById('catalogToast');
+    const catalogToastText = document.getElementById('catalogToastText');
+    const volumeDock = document.getElementById('volumeDock');
+    const skipConfirmBackdrop = document.getElementById('skipConfirmBackdrop');
+    const skipConfirmTitle = document.getElementById('skipConfirmTitle');
+    const skipConfirmMessage = document.getElementById('skipConfirmMessage');
+    const skipConfirmNo = document.getElementById('skipConfirmNo');
+    const skipConfirmYes = document.getElementById('skipConfirmYes');
+    const volumeMuteButton = document.getElementById('volumeMuteButton');
+    const volumeIconOn = document.getElementById('volumeIconOn');
+    const volumeIconMuted = document.getElementById('volumeIconMuted');
+    const volumeTrackFill = document.getElementById('volumeTrackFill');
+    const volumeRangeInput = document.getElementById('volumeRangeInput');
+    const volumeValue = document.getElementById('volumeValue');
+    const upNextBumper = document.getElementById('upNextBumper');
+    const upNextBumperCountdown = document.getElementById('upNextBumperCountdown');
+    const upNextBumperShow = document.getElementById('upNextBumperShow');
+    const upNextBumperEpisode = document.getElementById('upNextBumperEpisode');
+    const lowerThird = document.getElementById('lowerThird');
+    const nextHeaderTag = document.getElementById('nextHeaderTag');
+    const nowShowTitle = document.getElementById('nowShowTitle');
+    const nowEpisodeTitle = document.getElementById('nowEpisodeTitle');
+    const localClock = document.getElementById('localClock');
+    const rulerFill = document.getElementById('rulerFill');
+    const rulerPlayhead = document.getElementById('rulerPlayhead');
+    const timeCounter = document.getElementById('timeCounter');
+    const nextRemaining = document.getElementById('nextRemaining');
+    const nextBoxShow = document.getElementById('nextBoxShow');
+    const nextBoxEpisode = document.getElementById('nextBoxEpisode');
+
+    const totalOsdSegments = 16;
+    const osdSegments = [];
+
+    for (let index = 0; index < totalOsdSegments; index += 1) {
+      const segment = document.createElement('span');
+      segment.className = 'volumeOsdSegment';
+      volumeOsdBars.appendChild(segment);
+      osdSegments.push(segment);
+    }
+
+    let latestPayload = null;
+    let bannerTimerId = null;
+    let channelBadgeTimerId = null;
+    let upNextTimerId = null;
+    let volumeOsdTimerId = null;
+    let volumeDockTimerId = null;
+    let catalogToastTimerId = null;
+    let isBannerVisible = false;
+    let isUpNextVisible = false;
+    let isHoveringVolumeDock = false;
+    let isDraggingVolume = false;
+    let isSkipModalOpen = false;
+    let skipConfirmStep = 0;
+    let isOverlayInteractive = false;
+
+    function setInteractiveMode(interactive) {
+      if (isOverlayInteractive === interactive) {
+        return;
+      }
+
+      isOverlayInteractive = interactive;
+      if (window.tvOverlay) {
+        window.tvOverlay.setOverlayInteractive(interactive);
+      }
+    }
+
+    function syncInteractiveState() {
+      const shouldBeInteractive = isHoveringVolumeDock || isDraggingVolume || isSkipModalOpen;
+      setInteractiveMode(shouldBeInteractive);
+    }
+
+    function syncVolumeDockVisibility() {
+      volumeDock.classList.toggle('volumeDockRaised', isBannerVisible);
+      const keepActive = isHoveringVolumeDock || isDraggingVolume || Boolean(volumeDockTimerId);
+      volumeDock.classList.toggle('volumeDockActive', keepActive);
+    }
+
+    function syncWatermarkPosition() {
+      const hasBottomOverlay = isBannerVisible || isUpNextVisible;
+      watermark.classList.toggle('watermarkTop', hasBottomOverlay);
+    }
+
+    function scheduleVolumeDockHide(delayMs = 2500) {
+      if (volumeDockTimerId) {
+        window.clearTimeout(volumeDockTimerId);
+      }
+
+      volumeDockTimerId = window.setTimeout(() => {
+        volumeDockTimerId = null;
+        syncVolumeDockVisibility();
+      }, delayMs);
+
+      syncVolumeDockVisibility();
+    }
+
+    function renderSkipModalStep() {
+      if (skipConfirmStep === 1) {
+        skipConfirmTitle.textContent = 'PULAR EPISÓDIO?';
+        skipConfirmMessage.textContent = 'Isso vai estragar a experiência de uma TV real — antigamente não existia isso!';
+        skipConfirmNo.textContent = 'NÃO';
+        skipConfirmYes.textContent = 'SIM';
+      } else if (skipConfirmStep === 2) {
+        skipConfirmTitle.textContent = 'VOCÊ TEM CERTEZA?';
+        skipConfirmMessage.textContent = 'Tem certeza mesmo que quer pular o episódio agora?';
+        skipConfirmNo.textContent = 'NÃO';
+        skipConfirmYes.textContent = 'SIM, PULAR';
+      }
+    }
+
+    function openSkipConfirmModal() {
+      skipConfirmStep = 1;
+      isSkipModalOpen = true;
+      renderSkipModalStep();
+      skipConfirmBackdrop.classList.add('skipConfirmBackdropVisible');
+      syncInteractiveState();
+      if (window.tvOverlay) {
+        window.tvOverlay.notifySkipModalState(true);
+      }
+    }
+
+    function closeSkipConfirmModal() {
+      skipConfirmStep = 0;
+      isSkipModalOpen = false;
+      skipConfirmBackdrop.classList.remove('skipConfirmBackdropVisible');
+      syncInteractiveState();
+      if (window.tvOverlay) {
+        window.tvOverlay.notifySkipModalState(false);
+      }
+    }
+
+    function flashVolumeFeedback() {
+      if (volumeOsdTimerId) {
+        window.clearTimeout(volumeOsdTimerId);
+      }
+
+      volumeOsd.classList.add('volumeOsdVisible');
+      volumeOsdTimerId = window.setTimeout(() => {
+        volumeOsd.classList.remove('volumeOsdVisible');
+        volumeOsdTimerId = null;
+      }, 1800);
+
+      scheduleVolumeDockHide(2500);
+    }
+
+    function showCatalogToast(payload) {
+      if (!payload || !payload.message) {
+        return;
+      }
+
+      if (catalogToastTimerId) {
+        window.clearTimeout(catalogToastTimerId);
+      }
+
+      catalogToastText.textContent = payload.message;
+      catalogToast.classList.remove('catalogToastWarning', 'catalogToastError');
+      if (payload.tone === 'warning') {
+        catalogToast.classList.add('catalogToastWarning');
+      } else if (payload.tone === 'error') {
+        catalogToast.classList.add('catalogToastError');
+      }
+
+      catalogToast.classList.add('catalogToastVisible');
+
+      const durationMs = Number.isFinite(payload.durationMs) && payload.durationMs > 0 ? payload.durationMs : 3600;
+      catalogToastTimerId = window.setTimeout(() => {
+        catalogToast.classList.remove('catalogToastVisible');
+        catalogToastTimerId = null;
+      }, durationMs);
+    }
+
+    function renderVolume(state) {
+      if (!state) {
+        return;
+      }
+
+      const numericVolume = Math.min(1, Math.max(0, Number(state.volume) || 0));
+      const isMuted = Boolean(state.muted) || numericVolume === 0;
+      const percent = Math.round(numericVolume * 100);
+      const displayPercent = isMuted ? 0 : percent;
+      const filledSegments = Math.round((displayPercent / 100) * totalOsdSegments);
+
+      volumeRangeInput.value = String(displayPercent);
+      volumeTrackFill.style.width = `${displayPercent}%`;
+      volumeTrackFill.style.background = isMuted ? '#00aeef' : '#ffd200';
+      volumeValue.textContent = isMuted ? 'MUDO' : `${percent}%`;
+      volumeMuteButton.classList.toggle('volumeMuteButtonMuted', isMuted);
+      volumeIconOn.style.display = isMuted ? 'none' : 'block';
+      volumeIconMuted.style.display = isMuted ? 'block' : 'none';
+
+      volumeOsdLabel.textContent = isMuted ? 'MUDO' : 'VOL';
+      volumeOsdPercent.textContent = isMuted ? '0%' : `${percent}%`;
+
+      for (let index = 0; index < osdSegments.length; index += 1) {
+        const segment = osdSegments[index];
+        segment.classList.toggle('volumeOsdSegmentFilled', !isMuted && index < filledSegments);
+        segment.classList.toggle('volumeOsdSegmentMuted', isMuted && index === 0);
+      }
+
+      if (state.showOsd) {
+        flashVolumeFeedback();
+      }
+    }
+
+    function formatMinutesSeconds(totalSeconds) {
+      const safe = Math.max(0, Math.floor(totalSeconds || 0));
+      const minutes = Math.floor(safe / 60);
+      const seconds = safe % 60;
+      return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    function updateLocalClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      localClock.textContent = `${hours}:${minutes}`;
+    }
+
+    function renderPayload(payload) {
+      if (!payload) {
+        return;
+      }
+
+      latestPayload = payload;
+      updateLocalClock();
+
+      const showTitle = payload.showTitle || 'CARTOON TV';
+      const episodeTitle = payload.episodeTitle || '';
+      const nextShowTitle = payload.nextShowTitle || '';
+      const nextEpisodeTitle = payload.nextEpisodeTitle || '';
+      const currentTime = Math.max(0, Number(payload.currentTime) || 0);
+      const durationSeconds = Math.max(1, Number(payload.durationSeconds) || 1);
+      const remainingSeconds = Math.max(0, Number(payload.remainingSeconds) || 0);
+      const progressPercent = Math.min(100, Math.max(0, (currentTime / durationSeconds) * 100));
+
+      if (payload.channelLabel) {
+        channelBadge.textContent = payload.channelLabel;
+      }
+
+      nowShowTitle.textContent = showTitle;
+      nowEpisodeTitle.textContent = episodeTitle;
+      timeCounter.textContent = `${formatMinutesSeconds(currentTime)} / ${formatMinutesSeconds(durationSeconds)}`;
+      rulerFill.style.width = `${progressPercent}%`;
+      rulerPlayhead.style.left = `${progressPercent}%`;
+
+      nextHeaderTag.textContent = nextShowTitle ? `A SEGUIR: ${nextShowTitle}` : 'A SEGUIR';
+      nextBoxShow.textContent = nextShowTitle || '---';
+      nextBoxEpisode.textContent = nextEpisodeTitle;
+      nextRemaining.textContent = `EM ${formatMinutesSeconds(remainingSeconds)}`;
+
+      const countdownSeconds = Math.max(1, Math.ceil(remainingSeconds));
+      upNextBumperCountdown.textContent = `A SEGUIR EM ${countdownSeconds}S`;
+      upNextBumperShow.textContent = nextShowTitle || 'PROXIMO EPISODIO';
+      upNextBumperEpisode.textContent = nextEpisodeTitle;
+
+      const hideThreshold = Number.isFinite(payload.upNextHideBeforeEndSeconds) ? payload.upNextHideBeforeEndSeconds : 5;
+      if (isUpNextVisible && remainingSeconds <= hideThreshold) {
+        hideUpNextBumper();
+      }
+    }
+
+    function showBanner(durationMs) {
+      if (bannerTimerId) {
+        window.clearTimeout(bannerTimerId);
+      }
+
+      isBannerVisible = true;
+      lowerThird.classList.add('lowerThirdVisible');
+      syncVolumeDockVisibility();
+      syncWatermarkPosition();
+
+      const timeoutMs = Number.isFinite(durationMs) && durationMs > 0 ? durationMs : 5000;
+      bannerTimerId = window.setTimeout(() => {
+        hideBanner();
+      }, timeoutMs);
+    }
+
+    function hideBanner() {
+      if (bannerTimerId) {
+        window.clearTimeout(bannerTimerId);
+        bannerTimerId = null;
+      }
+
+      isBannerVisible = false;
+      lowerThird.classList.remove('lowerThirdVisible');
+      syncVolumeDockVisibility();
+      syncWatermarkPosition();
+    }
+
+    function showChannelBadge(durationMs) {
+      if (channelBadgeTimerId) {
+        window.clearTimeout(channelBadgeTimerId);
+      }
+
+      channelBadge.classList.add('channelBadgeVisible');
+
+      const timeoutMs = Number.isFinite(durationMs) && durationMs > 0 ? durationMs : 3000;
+      channelBadgeTimerId = window.setTimeout(() => {
+        channelBadge.classList.remove('channelBadgeVisible');
+        channelBadgeTimerId = null;
+      }, timeoutMs);
+    }
+
+    function showUpNextBumper(payload) {
+      const remainingSeconds = Number(payload && payload.remainingSeconds);
+      const hideThreshold = payload && Number.isFinite(payload.upNextHideBeforeEndSeconds)
+        ? payload.upNextHideBeforeEndSeconds
+        : 5;
+
+      if (!Number.isFinite(remainingSeconds) || remainingSeconds <= hideThreshold) {
+        hideUpNextBumper();
+        return;
+      }
+
+      renderPayload(payload);
+
+      if (upNextTimerId) {
+        window.clearTimeout(upNextTimerId);
+      }
+
+      isUpNextVisible = true;
+      upNextBumper.classList.add('upNextBumperVisible');
+      syncWatermarkPosition();
+
+      const timeoutMs = payload && Number.isFinite(payload.upNextDurationMs) ? payload.upNextDurationMs : 15000;
+      upNextTimerId = window.setTimeout(() => {
+        hideUpNextBumper();
+      }, timeoutMs);
+    }
+
+    function hideUpNextBumper() {
+      if (upNextTimerId) {
+        window.clearTimeout(upNextTimerId);
+        upNextTimerId = null;
+      }
+
+      isUpNextVisible = false;
+      upNextBumper.classList.remove('upNextBumperVisible');
+      syncWatermarkPosition();
+    }
+
+    volumeDock.addEventListener('mouseenter', () => {
+      isHoveringVolumeDock = true;
+      if (volumeDockTimerId) {
+        window.clearTimeout(volumeDockTimerId);
+        volumeDockTimerId = null;
+      }
+      syncInteractiveState();
+      syncVolumeDockVisibility();
+    });
+
+    volumeDock.addEventListener('mouseleave', () => {
+      isHoveringVolumeDock = false;
+      syncInteractiveState();
+      scheduleVolumeDockHide(1800);
+    });
+
+    skipConfirmNo.addEventListener('click', () => {
+      closeSkipConfirmModal();
+    });
+
+    skipConfirmYes.addEventListener('click', () => {
+      if (skipConfirmStep === 1) {
+        skipConfirmStep = 2;
+        renderSkipModalStep();
+        return;
+      }
+
+      closeSkipConfirmModal();
+      if (window.tvOverlay) {
+        window.tvOverlay.skipToNextProgram();
+      }
+    });
+
+    skipConfirmBackdrop.addEventListener('click', (event) => {
+      if (event.target === skipConfirmBackdrop) {
+        closeSkipConfirmModal();
+      }
+    });
+
+    volumeDock.addEventListener('wheel', (event) => {
+      if (!window.tvOverlay || Math.abs(event.deltaY) < 4) {
+        return;
+      }
+
+      event.preventDefault();
+      window.tvOverlay.adjustVolume(event.deltaY < 0 ? 0.05 : -0.05);
+    }, { passive: false });
+
+    volumeMuteButton.addEventListener('click', () => {
+      if (window.tvOverlay) {
+        window.tvOverlay.toggleMute();
+      }
+    });
+
+    volumeRangeInput.addEventListener('pointerdown', (event) => {
+      isDraggingVolume = true;
+      syncInteractiveState();
+      try {
+        volumeRangeInput.setPointerCapture(event.pointerId);
+      } catch (_error) {}
+    });
+
+    volumeRangeInput.addEventListener('input', () => {
+      if (window.tvOverlay) {
+        window.tvOverlay.setVolume(Number(volumeRangeInput.value) / 100, true);
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!isDraggingVolume) {
+        return;
+      }
+
+      isDraggingVolume = false;
+      syncInteractiveState();
+      syncVolumeDockVisibility();
+    });
+
+    window.addEventListener('blur', () => {
+      isHoveringVolumeDock = false;
+      isDraggingVolume = false;
+      if (isSkipModalOpen) {
+        closeSkipConfirmModal();
+      } else {
+        syncInteractiveState();
+      }
+      syncVolumeDockVisibility();
+    });
+
+    updateLocalClock();
+    syncWatermarkPosition();
+    window.setInterval(updateLocalClock, 10000);
+
+    if (window.tvOverlay) {
+      window.tvOverlay.onProgramUpdate((payload) => {
+        renderPayload(payload);
+        if (payload && payload.showChannelBadge) {
+          showChannelBadge(payload.channelBadgeDurationMs);
+        }
+        if (payload && payload.showBanner) {
+          showBanner(payload.bannerDurationMs);
+        }
+      });
+
+      window.tvOverlay.onTimeSync((payload) => {
+        renderPayload(payload);
+      });
+
+      window.tvOverlay.onToggleBanner((payload) => {
+        if (payload) {
+          renderPayload(payload);
+        }
+
+        if (isBannerVisible) {
+          hideBanner();
+        } else {
+          const durationMs = (payload && payload.bannerDurationMs) || (latestPayload && latestPayload.bannerDurationMs) || 5000;
+          showBanner(durationMs);
+        }
+      });
+
+      window.tvOverlay.onUpNextBumper((payload) => {
+        showUpNextBumper(payload);
+      });
+
+      window.tvOverlay.onUpNextHide(() => {
+        hideUpNextBumper();
+      });
+
+      window.tvOverlay.onVolumeUpdate((state) => {
+        renderVolume(state);
+      });
+
+      window.tvOverlay.onCatalogToast((payload) => {
+        showCatalogToast(payload);
+      });
+
+      window.tvOverlay.onOpenSkipConfirm(() => {
+        openSkipConfirmModal();
+      });
+
+      window.tvOverlay.onCloseSkipConfirm(() => {
+        closeSkipConfirmModal();
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# Dependencias e builds
+node_modules/
+dist/
+out/
+
+# Sessao local, cookies, Widevine cache, preferencias e historico
+userData/
+Cookies
+Cookies-journal
+Local Storage/
+Session Storage/
+Cache/
+Code Cache/
+GPUCache/
+*.ldb
+
+# Logs e arquivos temporarios
+*.log
+npm-debug.log*
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Midias temporarias de referencia
+ref_gif.gif

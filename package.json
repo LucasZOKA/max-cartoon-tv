@@ -1,0 +1,70 @@
+{
+  "name": "max-cartoon-tv",
+  "version": "1.0.0",
+  "description": "Aplicativo desktop de canal linear estilo Cartoon Network usando Max e Castlabs Electron com Widevine CDM",
+  "author": "Cartoon TV",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "start:dev": "electron . --enable-logging",
+    "build:dir": "electron-builder --win --x64 --dir",
+    "build:win": "electron-builder --win --x64",
+    "build:portable": "electron-builder --win portable --x64",
+    "build:from-unpacked": "electron-builder --win --x64 --prepackaged dist/win-unpacked"
+  },
+  "devDependencies": {
+    "electron": "https://github.com/castlabs/electron-releases#v45.5.0+wvcus",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.cartoontv.maxplayer",
+    "productName": "Cartoon TV",
+    "electronVersion": "45.5.0+wvcus",
+    "electronDownload": {
+      "version": "45.5.0+wvcus",
+      "mirror": "https://github.com/castlabs/electron-releases/releases/download/"
+    },
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "scheduler.js",
+      "overlay.html",
+      "splash.html",
+      "catalog.json",
+      "programming.json",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Cartoon TV"
+    },
+    "portable": {
+      "artifactName": "CartoonTV-Portable-${version}-x64.exe"
+    }
+  }
+}

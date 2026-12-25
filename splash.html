@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cartoon TV Splash</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: #0d0d0d;
+      overflow: hidden;
+      user-select: none;
+      font-family: "Archivo Black", "Impact", "Arial Black", "Segoe UI", sans-serif;
+    }
+
+    .splashRoot {
+      position: fixed;
+      inset: 0;
+      background: #0d0d0d;
+      overflow: hidden;
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      will-change: transform, opacity;
+      transition: opacity 150ms linear, transform 150ms cubic-bezier(0.4, 0, 1, 1);
+    }
+
+    .splashRootHidden {
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(1.02);
+      pointer-events: none;
+    }
+
+    .mosaicLayer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      z-index: 2;
+      contain: layout style paint;
+    }
+
+    .mosaicTile {
+      position: absolute;
+      contain: layout style paint;
+      backface-visibility: hidden;
+      will-change: transform, opacity;
+      opacity: 0;
+      transform: translate3d(var(--startX, 0vw), var(--startY, 0vh), 0)
+        rotate(var(--startRot, 35deg))
+        scale(0.66);
+    }
+
+    .splashAnimating .mosaicTile {
+      animation: mosaicSnapToCorner 520ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) forwards;
+    }
+
+    @keyframes mosaicSnapToCorner {
+      0% {
+        opacity: 0.92;
+        transform: translate3d(var(--startX, 0vw), var(--startY, 0vh), 0)
+          rotate(var(--startRot, 35deg))
+          scale(0.66);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+      }
+    }
+
+    .sparksLayer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      contain: layout style paint;
+    }
+
+    .sparkRay {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      height: 4px;
+      width: var(--rayLen, 11vw);
+      background: var(--rayColor, #00aeef);
+      transform-origin: left center;
+      backface-visibility: hidden;
+      will-change: transform, opacity;
+      opacity: 0;
+    }
+
+    .splashAnimating .sparkRay {
+      animation: sparkBurst 480ms cubic-bezier(0.16, 1, 0.3, 1) var(--rayDelay, 260ms) forwards;
+    }
+
+    @keyframes sparkBurst {
+      0% {
+        opacity: 0;
+        transform: rotate(var(--rayAngle, 0deg)) translate3d(2vw, 0, 0) scaleX(0.12);
+      }
+      24% {
+        opacity: 1;
+        transform: rotate(var(--rayAngle, 0deg)) translate3d(9vw, 0, 0) scaleX(1);
+      }
+      100% {
+        opacity: 0;
+        transform: rotate(var(--rayAngle, 0deg)) translate3d(26vw, 0, 0) scaleX(0.18);
+      }
+    }
+
+    .logoStage {
+      position: absolute;
+      inset: 0 0 18% 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      perspective: 1200px;
+      z-index: 10;
+    }
+
+    .logoRig {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: clamp(270px, 36.6vw, 520px);
+    }
+
+    .cnPair {
+      position: relative;
+      display: flex;
+      width: 100%;
+      transform-style: preserve-3d;
+    }
+
+    .cnCube {
+      position: relative;
+      width: 50%;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+      will-change: transform, opacity;
+      opacity: 0;
+    }
+
+    .cnCubeC {
+      background: #0d0d0d;
+      border: 5px solid #0d0d0d;
+      outline: 4px solid #ffffff;
+      outline-offset: -9px;
+      transform: translate3d(-42vw, -12vh, -220px) rotateY(-115deg) rotateZ(-56deg) scale(0.76);
+    }
+
+    .cnCubeN {
+      background: #ffffff;
+      transform: translate3d(42vw, -12vh, -220px) rotateY(115deg) rotateZ(56deg) scale(0.76);
+    }
+
+    .splashAnimating .cnCubeC {
+      animation: cubeFlightC 700ms cubic-bezier(0.2, 0.88, 0.25, 1) 260ms forwards;
+    }
+
+    .splashAnimating .cnCubeN {
+      animation: cubeFlightN 700ms cubic-bezier(0.2, 0.88, 0.25, 1) 260ms forwards;
+    }
+
+    .cnSvg {
+      width: 78%;
+      height: 78%;
+      display: block;
+      position: relative;
+      z-index: 2;
+    }
+
+    .cnGlyphC {
+      fill: #ffffff;
+    }
+
+    .cnGlyphNBase {
+      fill: #0d0d0d;
+    }
+
+    .cnGlyphNFlashYellow {
+      fill: #ffd200;
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    .cnGlyphNFlashCyan {
+      fill: #00aeef;
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    .splashAnimating .cnGlyphNFlashYellow {
+      animation: flashLayerYellow 320ms linear 990ms forwards;
+    }
+
+    .splashAnimating .cnGlyphNFlashCyan {
+      animation: flashLayerCyan 320ms linear 1090ms forwards;
+    }
+
+    .cmykSweepOverlay {
+      position: absolute;
+      inset: -45%;
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, opacity;
+      transform: rotate(-42deg) translate3d(-115%, 0, 0);
+    }
+
+    .cmykSweepC {
+      z-index: 1;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        transparent 16%,
+        #00aeef 16%,
+        #00aeef 46%,
+        #ffd200 46%,
+        #ffd200 72%,
+        #ec008c 72%,
+        #ec008c 92%,
+        transparent 92%
+      );
+    }
+
+    .cmykSweepN {
+      z-index: 1;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        transparent 22%,
+        rgba(0, 174, 239, 0.35) 22%,
+        rgba(0, 174, 239, 0.35) 56%,
+        rgba(255, 210, 0, 0.28) 56%,
+        rgba(255, 210, 0, 0.28) 84%,
+        transparent 84%
+      );
+    }
+
+    .splashAnimating .cmykSweepC {
+      animation: sweepDiagonal 360ms linear 960ms forwards;
+    }
+
+    .splashAnimating .cmykSweepN {
+      animation: sweepDiagonal 360ms linear 1020ms forwards;
+    }
+
+    @keyframes cubeFlightC {
+      0% {
+        opacity: 0;
+        transform: translate3d(-42vw, -12vh, -220px) rotateY(-115deg) rotateZ(-56deg) scale(0.76);
+      }
+      12% {
+        opacity: 1;
+      }
+      84% {
+        opacity: 1;
+        transform: translate3d(-1.4vw, -0.5vh, 0px) rotateY(-4deg) rotateZ(-10deg) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotateY(0deg) rotateZ(0deg) scale(1);
+      }
+    }
+
+    @keyframes cubeFlightN {
+      0% {
+        opacity: 0;
+        transform: translate3d(42vw, -12vh, -220px) rotateY(115deg) rotateZ(56deg) scale(0.76);
+      }
+      12% {
+        opacity: 1;
+      }
+      84% {
+        opacity: 1;
+        transform: translate3d(1.4vw, -0.5vh, 0px) rotateY(4deg) rotateZ(10deg) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotateY(0deg) rotateZ(0deg) scale(1);
+      }
+    }
+
+    @keyframes sweepDiagonal {
+      0% {
+        opacity: 0;
+        transform: rotate(-42deg) translate3d(-110%, 0, 0);
+      }
+      12% {
+        opacity: 1;
+      }
+      88% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: rotate(-42deg) translate3d(115%, 0, 0);
+      }
+    }
+
+    @keyframes flashLayerYellow {
+      0% {
+        opacity: 0;
+      }
+      12%, 58% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes flashLayerCyan {
+      0% {
+        opacity: 0;
+      }
+      15%, 62% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
+    .channelTagWrap {
+      width: 100%;
+      margin-top: 2px;
+      overflow: hidden;
+      padding: 4px 0 8px;
+    }
+
+    .channelTag {
+      width: 100%;
+      background: #ffd200;
+      color: #0d0d0d;
+      padding: clamp(7px, 1.3vh, 12px) 14px;
+      text-align: center;
+      font-family: "Archivo Black", "Impact", "Arial Black", sans-serif;
+      font-size: clamp(13px, 1.85vw, 22px);
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      transform: translate3d(0, -115%, 0) rotate(-1.8deg);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .splashAnimating .channelTag {
+      animation: yellowTagDrop 240ms cubic-bezier(0.16, 1, 0.3, 1) 1240ms forwards;
+    }
+
+    @keyframes yellowTagDrop {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, -110%, 0) rotate(-1.8deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotate(-1.8deg);
+      }
+    }
+
+    .bottomBar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: clamp(82px, 19.2vh, 136px);
+      background: #0d0d0d;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(10px, 2vh, 16px);
+      padding: 0 4.5%;
+      transform: translate3d(0, 100%, 0);
+      will-change: transform;
+    }
+
+    .splashAnimating .bottomBar {
+      animation: bottomBarRise 220ms cubic-bezier(0.16, 1, 0.3, 1) 1280ms forwards;
+    }
+
+    .bottomBarTopRule {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: #ffd200;
+      transform-origin: center;
+      transform: scaleX(0);
+      will-change: transform;
+    }
+
+    .splashAnimating .bottomBarTopRule {
+      animation: topRuleExpand 240ms cubic-bezier(0.16, 1, 0.3, 1) 1280ms forwards;
+    }
+
+    @keyframes bottomBarRise {
+      0% {
+        transform: translate3d(0, 100%, 0);
+      }
+      100% {
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    @keyframes topRuleExpand {
+      0% {
+        transform: scaleX(0);
+      }
+      100% {
+        transform: scaleX(1);
+      }
+    }
+
+    .bottomBarRow {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 20px;
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    .splashAnimating .bottomBarRow {
+      animation: barContentFade 160ms linear 1440ms forwards;
+    }
+
+    @keyframes barContentFade {
+      0% {
+        opacity: 0;
+      }
+      100% {
+        opacity: 1;
+      }
+    }
+
+    .loadingInfo {
+      font-family: "Archivo Black", "Impact", "Arial Narrow", sans-serif;
+      font-size: clamp(14px, 2vw, 24px);
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .loadingPrefix {
+      color: #00aeef;
+      margin-right: 6px;
+    }
+
+    .tuningStatus {
+      font-family: "Archivo Black", "Impact", "Arial Narrow", sans-serif;
+      font-size: clamp(14px, 2vw, 24px);
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #ffd200;
+      flex-shrink: 0;
+    }
+
+    .progressTrackWrap {
+      position: relative;
+      width: 100%;
+      height: clamp(12px, 2.2vh, 18px);
+      display: flex;
+      align-items: center;
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    .splashAnimating .progressTrackWrap {
+      animation: barContentFade 160ms linear 1480ms forwards;
+    }
+
+    .progressTrack {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #2b2b2b;
+      overflow: hidden;
+      contain: layout style paint;
+    }
+
+    .progressFillClip {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      transform: translate3d(-100%, 0, 0);
+      will-change: transform;
+    }
+
+    .progressFillCounter {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      transform: translate3d(100%, 0, 0);
+      will-change: transform;
+    }
+
+    .splashAnimating .progressFillClip {
+      animation: barMaskReveal 1500ms cubic-bezier(0.22, 0.61, 0.36, 1) 1500ms forwards;
+    }
+
+    .splashAnimating .progressFillCounter {
+      animation: barCounterSlide 1500ms cubic-bezier(0.22, 0.61, 0.36, 1) 1500ms forwards;
+    }
+
+    .segCyan {
+      width: 46%;
+      height: 100%;
+      background: #00aeef;
+    }
+
+    .segYellow {
+      width: 29%;
+      height: 100%;
+      background: #ffd200;
+    }
+
+    .segMagenta {
+      width: 25%;
+      height: 100%;
+      background: #ec008c;
+    }
+
+    .progressCursorRail {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -4px;
+      bottom: -4px;
+      pointer-events: none;
+      transform: translate3d(-100%, 0, 0);
+      will-change: transform;
+    }
+
+    .splashAnimating .progressCursorRail {
+      animation: barMaskReveal 1500ms cubic-bezier(0.22, 0.61, 0.36, 1) 1500ms forwards;
+    }
+
+    .progressCursor {
+      position: absolute;
+      right: -3px;
+      top: 0;
+      bottom: 0;
+      width: 7px;
+      background: #ffffff;
+    }
+
+    @keyframes barMaskReveal {
+      0% {
+        transform: translate3d(-100%, 0, 0);
+      }
+      100% {
+        transform: translate3d(-5%, 0, 0);
+      }
+    }
+
+    @keyframes barCounterSlide {
+      0% {
+        transform: translate3d(100%, 0, 0);
+      }
+      100% {
+        transform: translate3d(5%, 0, 0);
+      }
+    }
+
+    .progressComplete .progressFillClip,
+    .progressComplete .progressCursorRail {
+      animation: none;
+      transform: translate3d(0%, 0, 0);
+      transition: transform 90ms linear;
+    }
+
+    .progressComplete .progressFillCounter {
+      animation: none;
+      transform: translate3d(0%, 0, 0);
+      transition: transform 90ms linear;
+    }
+  </style>
+</head>
+<body>
+  <div id="splashRoot" class="splashRoot">
+    <div id="mosaicLayer" class="mosaicLayer" aria-hidden="true"></div>
+    <div id="sparksLayer" class="sparksLayer" aria-hidden="true"></div>
+
+    <main class="logoStage">
+      <div class="logoRig">
+        <div class="cnPair" aria-label="Cartoon Network">
+          <div class="cnCube cnCubeC">
+            <div class="cmykSweepOverlay cmykSweepC"></div>
+            <svg class="cnSvg" viewBox="0 0 100 100" aria-hidden="true">
+              <path class="cnGlyphC" d="M 88 33 A 42 42 0 1 0 88 67 L 64 56 A 17 17 0 1 1 64 44 Z" />
+            </svg>
+          </div>
+          <div class="cnCube cnCubeN">
+            <div class="cmykSweepOverlay cmykSweepN"></div>
+            <svg class="cnSvg" viewBox="0 0 100 100" aria-hidden="true">
+              <path class="cnGlyphNBase" d="M 14 88 L 14 12 L 40 12 L 62 49 L 62 12 L 86 12 L 86 88 L 61 88 L 38 50 L 38 88 Z" />
+              <path class="cnGlyphNFlashYellow" d="M 14 88 L 14 12 L 40 12 L 62 49 L 62 12 L 86 12 L 86 88 L 61 88 L 38 50 L 38 88 Z" />
+              <path class="cnGlyphNFlashCyan" d="M 14 88 L 14 12 L 40 12 L 62 49 L 62 12 L 86 12 L 86 88 L 61 88 L 38 50 L 38 88 Z" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="channelTagWrap">
+          <div class="channelTag">CARTOON TV • CANAL 01</div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="bottomBar">
+      <div class="bottomBarTopRule"></div>
+      <div class="bottomBarRow">
+        <div class="loadingInfo">
+          <span class="loadingPrefix">CARREGANDO:</span>
+          <span id="splashBlockName">INICIALIZANDO...</span>
+        </div>
+        <div id="splashStatusText" class="tuningStatus">SINTONIZANDO...</div>
+      </div>
+      <div id="progressTrackWrap" class="progressTrackWrap">
+        <div class="progressTrack">
+          <div class="progressFillClip">
+            <div class="progressFillCounter">
+              <div class="segCyan"></div>
+              <div class="segYellow"></div>
+              <div class="segMagenta"></div>
+            </div>
+          </div>
+        </div>
+        <div class="progressCursorRail">
+          <div class="progressCursor"></div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const splashRoot = document.getElementById('splashRoot');
+    const mosaicLayer = document.getElementById('mosaicLayer');
+    const sparksLayer = document.getElementById('sparksLayer');
+    const splashBlockName = document.getElementById('splashBlockName');
+    const splashStatusText = document.getElementById('splashStatusText');
+    const progressTrackWrap = document.getElementById('progressTrackWrap');
+
+    // Mosaicos exatos dos 4 cantos (proporcoes extraidas do ref_gif.gif 640x360)
+    const cornerTiles = [
+      { left: '0%', top: '0%', w: '11.4%', h: '22.0%', color: '#00aeef', sx: '6vw', sy: '5vh', rot: -16, delay: 0 },
+      { left: '14.5%', top: '0%', w: '9.6%', h: '11.0%', color: '#ec008c', sx: '18vw', sy: '24vh', rot: -28, delay: 16 },
+      { left: '24.1%', top: '0%', w: '5.2%', h: '5.5%', color: '#00aeef', sx: '9vw', sy: '14vh', rot: 22, delay: 32 },
+      { left: '11.4%', top: '11.0%', w: '6.2%', h: '11.0%', color: '#ffffff', sx: '15vw', sy: '16vh', rot: 28, delay: 20 },
+      { left: '0%', top: '22.0%', w: '6.0%', h: '13.5%', color: '#ffd200', sx: '14vw', sy: '8vh', rot: -20, delay: 28 },
+      { left: '6.0%', top: '22.0%', w: '5.4%', h: '9.5%', color: '#ec008c', sx: '16vw', sy: '10vh', rot: 18, delay: 36 },
+      { left: '1.8%', top: '35.5%', w: '4.0%', h: '7.2%', color: '#00aeef', sx: '16vw', sy: '4vh', rot: -12, delay: 44 },
+
+      { right: '0%', top: '0%', w: '11.0%', h: '22.0%', color: '#ec008c', sx: '-16vw', sy: '20vh', rot: 42, delay: 0 },
+      { right: '11.0%', top: '0%', w: '7.4%', h: '11.0%', color: '#ffffff', sx: '-14vw', sy: '14vh', rot: -22, delay: 20 },
+      { right: '18.4%', top: '0%', w: '8.2%', h: '11.0%', color: '#383838', sx: '-12vw', sy: '14vh', rot: 18, delay: 28 },
+      { right: '26.6%', top: '0%', w: '4.5%', h: '6.0%', color: '#ffd200', sx: '-10vw', sy: '16vh', rot: -16, delay: 36 },
+      { right: '0%', top: '22.0%', w: '5.4%', h: '11.5%', color: '#ffffff', sx: '-18vw', sy: '12vh', rot: 30, delay: 24 },
+      { right: '15.0%', top: '18.0%', w: '3.4%', h: '6.0%', color: '#383838', sx: '-12vw', sy: '14vh', rot: -24, delay: 48 },
+
+      { left: '0%', top: '56.5%', w: '5.0%', h: '11.5%', color: '#00aeef', sx: '24vw', sy: '-5vh', rot: 18, delay: 24 },
+      { left: '0%', top: '68.0%', w: '6.8%', h: '16.0%', color: '#ec008c', sx: '20vw', sy: '-10vh', rot: 26, delay: 12 },
+      { left: '0%', top: '84.0%', w: '11.0%', h: '16.0%', color: '#383838', sx: '10vw', sy: '-8vh', rot: -14, delay: 0 },
+      { left: '11.0%', top: '73.5%', w: '7.6%', h: '13.5%', color: '#383838', sx: '16vw', sy: '-12vh', rot: 16, delay: 20 },
+      { left: '11.0%', top: '87.0%', w: '11.0%', h: '13.0%', color: '#ffffff', sx: '18vw', sy: '-18vh', rot: 45, delay: 8 },
+      { left: '18.6%', top: '80.5%', w: '3.8%', h: '6.5%', color: '#ffd200', sx: '16vw', sy: '-16vh', rot: -20, delay: 36 },
+      { left: '25.0%', top: '92.0%', w: '5.2%', h: '8.0%', color: '#ffd200', sx: '12vw', sy: '-20vh', rot: 24, delay: 44 },
+
+      { right: '0%', top: '51.0%', w: '4.5%', h: '11.0%', color: '#383838', sx: '-22vw', sy: '0vh', rot: -22, delay: 28 },
+      { right: '0%', top: '62.0%', w: '5.5%', h: '16.5%', color: '#ffd200', sx: '-12vw', sy: '-4vh', rot: 12, delay: 12 },
+      { right: '5.5%', top: '64.5%', w: '6.2%', h: '10.5%', color: '#ffd200', sx: '-20vw', sy: '-8vh', rot: -18, delay: 20 },
+      { right: '11.7%', top: '74.5%', w: '6.2%', h: '11.0%', color: '#00aeef', sx: '-16vw', sy: '-12vh', rot: 20, delay: 24 },
+      { right: '0%', top: '78.5%', w: '11.7%', h: '21.5%', color: '#00aeef', sx: '-6vw', sy: '-6vh', rot: -10, delay: 0 },
+      { right: '11.7%', top: '85.5%', w: '11.0%', h: '14.5%', color: '#ec008c', sx: '-18vw', sy: '-18vh', rot: 45, delay: 8 },
+      { right: '22.7%', top: '92.5%', w: '6.2%', h: '7.5%', color: '#ffffff', sx: '-14vw', sy: '-18vh', rot: -26, delay: 32 },
+      { right: '28.9%', top: '87.5%', w: '3.6%', h: '6.2%', color: '#ec008c', sx: '-12vw', sy: '-16vh', rot: 22, delay: 40 },
+      { right: '32.5%', top: '93.7%', w: '4.0%', h: '6.3%', color: '#383838', sx: '-10vw', sy: '-14vh', rot: -18, delay: 48 }
+    ];
+
+    const sparkSpecs = [
+      { angle: -44, len: '12vw', color: '#ffd200', delay: 300 },
+      { angle: -138, len: '10vw', color: '#00aeef', delay: 340 },
+      { angle: 142, len: '13vw', color: '#00aeef', delay: 360 },
+      { angle: 22, len: '11vw', color: '#00aeef', delay: 390 },
+      { angle: 38, len: '9vw', color: '#ffd200', delay: 420 },
+      { angle: 165, len: '8vw', color: '#ec008c', delay: 320 },
+      { angle: -18, len: '9vw', color: '#ec008c', delay: 370 },
+      { angle: 112, len: '8vw', color: '#ffd200', delay: 400 }
+    ];
+
+    function buildCornerMosaics() {
+      const fragment = document.createDocumentFragment();
+      for (const tileSpec of cornerTiles) {
+        const el = document.createElement('div');
+        el.className = 'mosaicTile';
+        if (tileSpec.left !== undefined) {
+          el.style.left = tileSpec.left;
+        }
+        if (tileSpec.right !== undefined) {
+          el.style.right = tileSpec.right;
+        }
+        el.style.top = tileSpec.top;
+        el.style.width = tileSpec.w;
+        el.style.height = tileSpec.h;
+        el.style.backgroundColor = tileSpec.color;
+        el.style.setProperty('--startX', tileSpec.sx);
+        el.style.setProperty('--startY', tileSpec.sy);
+        el.style.setProperty('--startRot', `${tileSpec.rot}deg`);
+        el.style.setProperty('--delay', `${tileSpec.delay}ms`);
+        fragment.appendChild(el);
+      }
+      mosaicLayer.appendChild(fragment);
+    }
+
+    function buildSparkRays() {
+      const fragment = document.createDocumentFragment();
+      for (const spec of sparkSpecs) {
+        const ray = document.createElement('div');
+        ray.className = 'sparkRay';
+        ray.style.setProperty('--rayAngle', `${spec.angle}deg`);
+        ray.style.setProperty('--rayLen', spec.len);
+        ray.style.setProperty('--rayColor', spec.color);
+        ray.style.setProperty('--rayDelay', `${spec.delay}ms`);
+        fragment.appendChild(ray);
+      }
+      sparksLayer.appendChild(fragment);
+    }
+
+    function updateSplashInfo(blockName, statusText) {
+      if (typeof blockName === 'string' && blockName.trim()) {
+        splashBlockName.textContent = blockName.trim().toUpperCase();
+      }
+      if (typeof statusText === 'string' && statusText.trim()) {
+        splashStatusText.textContent = statusText.trim().toUpperCase();
+      }
+    }
+
+    function hideSplash() {
+      progressTrackWrap.classList.add('progressComplete');
+      window.setTimeout(() => {
+        splashRoot.classList.add('splashRootHidden');
+      }, 90);
+    }
+
+    window.splashControls = {
+      updateSplashInfo,
+      hideSplash
+    };
+
+    buildCornerMosaics();
+    buildSparkRays();
+
+    // Inicia as animacoes apos o primeiro frame pintado para evitar pulo/engasgo na abertura
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        splashRoot.classList.add('splashAnimating');
+      });
+    });
+
+    if (window.tvSplash) {
+      window.tvSplash.onUpdateInfo((payload) => {
+        if (payload) {
+          updateSplashInfo(payload.blockName, payload.statusText);
+        }
+      });
+
+      window.tvSplash.onHide(() => {
+        hideSplash();
+      });
+    }
+  </script>
+</body>
+</html>

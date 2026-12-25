@@ -1,0 +1,55 @@
+{
+  "baseTime": "00:00:00",
+  "overlayConfig": {
+    "channelLabel": "CANAL 01 | CN VINTAGE",
+    "channelBadgeDurationMs": 3000,
+    "bannerAutoShowMs": 5000,
+    "upNextTriggerSeconds": 35,
+    "upNextDurationSeconds": 15,
+    "upNextHideBeforeEndSeconds": 5
+  },
+  "episodes": [
+    {
+      "id": "ep-01",
+      "showTitle": "Hora de Aventura",
+      "episodeTitle": "Pânico na Festa do Pijama",
+      "url": "https://play.max.com/video/watch/SEU-ID-EPISODIO-01",
+      "durationSeconds": 660
+    },
+    {
+      "id": "ep-02",
+      "showTitle": "Apenas um Show",
+      "episodeTitle": "O Poder",
+      "url": "https://play.max.com/video/watch/SEU-ID-EPISODIO-02",
+      "durationSeconds": 660
+    },
+    {
+      "id": "ep-03",
+      "showTitle": "O Incrível Mundo de Gumball",
+      "episodeTitle": "O DVD",
+      "url": "https://play.max.com/video/watch/SEU-ID-EPISODIO-03",
+      "durationSeconds": 660
+    },
+    {
+      "id": "ep-04",
+      "showTitle": "Coragem, o Cão Covarde",
+      "episodeTitle": "Uma Noite no Motel Katz",
+      "url": "https://play.max.com/video/watch/SEU-ID-EPISODIO-04",
+      "durationSeconds": 660
+    },
+    {
+      "id": "ep-05",
+      "showTitle": "O Laboratório de Dexter",
+      "episodeTitle": "Mudanças",
+      "url": "https://play.max.com/video/watch/SEU-ID-EPISODIO-05",
+      "durationSeconds": 1320
+    },
+    {
+      "id": "ep-06",
+      "showTitle": "Samurai Jack",
+      "episodeTitle": "O Começo",
+      "url": "https://play.max.com/video/watch/SEU-ID-EPISODIO-06",
+      "durationSeconds": 1320
+    }
+  ]
+}

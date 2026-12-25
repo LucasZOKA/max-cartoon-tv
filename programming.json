@@ -1,0 +1,294 @@
+{
+  "historyMaxEntries": 1500,
+  "timeBlocks": {
+    "manha": {
+      "label": "Manhã Clássica",
+      "startTime": "06:00",
+      "endTime": "12:00"
+    },
+    "tarde": {
+      "label": "Tarde CN",
+      "startTime": "12:00",
+      "endTime": "18:00"
+    },
+    "acao": {
+      "label": "Ação e Aventura",
+      "startTime": "18:00",
+      "endTime": "22:00"
+    },
+    "noite": {
+      "label": "Noite Sombria e Adult Swim",
+      "startTime": "22:00",
+      "endTime": "06:00"
+    }
+  },
+  "defaultBlocks": {
+    "manha": [
+      "tomEJerry",
+      "looneyTunesCartoons",
+      "scoobyDooCadeVoce",
+      "oQueHaDeNovoScoobyDoo",
+      "laboratorioDeDexter",
+      "asMeninasSuperpoderosas",
+      "johnnyBravo",
+      "aVacaEOFrango",
+      "duDuduEEdu",
+      "aMansaoFosterParaAmigosImaginarios",
+      "kndATurmaDoBairro"
+    ],
+    "tarde": [
+      "horaDeAventura",
+      "apenasUmShow",
+      "oIncrivelMundoDeGumball",
+      "stevenUniverso",
+      "clarencioOOtimista",
+      "irmaoDoJorel",
+      "ursosSemCurso"
+    ],
+    "acao": [
+      "ben10",
+      "ben10ForcaAlienigena",
+      "ben10SupremaciaAlienigena",
+      "ben10Omniverse",
+      "samuraiJack",
+      "osJovensTitas",
+      "ligaDaJustica",
+      "batmanASerieAnimada"
+    ],
+    "noite": [
+      "coragemOCaoCovarde",
+      "asTerriveisAventurasDeBillyEMandy",
+      "oSegredoAlemDoJardim",
+      "rickAndMorty",
+      "aquaTeenOEsquadraoForcaTotal"
+    ]
+  },
+  "days": {
+    "segunda": {
+      "manha": [
+        "tomEJerry",
+        "looneyTunesCartoons",
+        "laboratorioDeDexter",
+        "aVacaEOFrango",
+        "johnnyBravo"
+      ],
+      "tarde": [
+        "horaDeAventura",
+        "oIncrivelMundoDeGumball",
+        "irmaoDoJorel",
+        "clarencioOOtimista",
+        "ursosSemCurso"
+      ],
+      "acao": [
+        "ben10",
+        "ben10ForcaAlienigena",
+        "osJovensTitas",
+        "samuraiJack"
+      ],
+      "noite": [
+        "coragemOCaoCovarde",
+        "asTerriveisAventurasDeBillyEMandy",
+        "rickAndMorty",
+        "aquaTeenOEsquadraoForcaTotal"
+      ]
+    },
+    "terca": {
+      "manha": [
+        "scoobyDooCadeVoce",
+        "oQueHaDeNovoScoobyDoo",
+        "asMeninasSuperpoderosas",
+        "aMansaoFosterParaAmigosImaginarios",
+        "tomEJerry"
+      ],
+      "tarde": [
+        "apenasUmShow",
+        "stevenUniverso",
+        "oIncrivelMundoDeGumball",
+        "duDuduEEdu",
+        "kndATurmaDoBairro"
+      ],
+      "acao": [
+        "ligaDaJustica",
+        "batmanASerieAnimada",
+        "ben10SupremaciaAlienigena",
+        "osJovensTitas"
+      ],
+      "noite": [
+        "oSegredoAlemDoJardim",
+        "coragemOCaoCovarde",
+        "batmanASerieAnimada",
+        "rickAndMorty",
+        "aquaTeenOEsquadraoForcaTotal"
+      ]
+    },
+    "quarta": {
+      "manha": [
+        "laboratorioDeDexter",
+        "johnnyBravo",
+        "aVacaEOFrango",
+        "duDuduEEdu",
+        "looneyTunesCartoons"
+      ],
+      "tarde": [
+        "horaDeAventura",
+        "apenasUmShow",
+        "irmaoDoJorel",
+        "ursosSemCurso",
+        "clarencioOOtimista"
+      ],
+      "acao": [
+        "samuraiJack",
+        "ben10Omniverse",
+        "ben10",
+        "ligaDaJustica"
+      ],
+      "noite": [
+        "asTerriveisAventurasDeBillyEMandy",
+        "coragemOCaoCovarde",
+        "samuraiJack",
+        "aquaTeenOEsquadraoForcaTotal",
+        "rickAndMorty"
+      ]
+    },
+    "quinta": {
+      "manha": [
+        "aMansaoFosterParaAmigosImaginarios",
+        "kndATurmaDoBairro",
+        "asMeninasSuperpoderosas",
+        "tomEJerry",
+        "oQueHaDeNovoScoobyDoo"
+      ],
+      "tarde": [
+        "oIncrivelMundoDeGumball",
+        "stevenUniverso",
+        "horaDeAventura",
+        "clarencioOOtimista",
+        "apenasUmShow"
+      ],
+      "acao": [
+        "ben10ForcaAlienigena",
+        "ben10SupremaciaAlienigena",
+        "batmanASerieAnimada",
+        "osJovensTitas"
+      ],
+      "noite": [
+        "coragemOCaoCovarde",
+        "oSegredoAlemDoJardim",
+        "asTerriveisAventurasDeBillyEMandy",
+        "rickAndMorty",
+        "aquaTeenOEsquadraoForcaTotal"
+      ]
+    },
+    "sexta": {
+      "manha": [
+        "tomEJerry",
+        "looneyTunesCartoons",
+        "scoobyDooCadeVoce",
+        "laboratorioDeDexter",
+        "duDuduEEdu",
+        "johnnyBravo"
+      ],
+      "tarde": [
+        "horaDeAventura",
+        "apenasUmShow",
+        "oIncrivelMundoDeGumball",
+        "irmaoDoJorel",
+        "ursosSemCurso",
+        "stevenUniverso"
+      ],
+      "acao": [
+        "ben10",
+        "ben10Omniverse",
+        "samuraiJack",
+        "osJovensTitas",
+        "ligaDaJustica",
+        "batmanASerieAnimada"
+      ],
+      "noite": [
+        "rickAndMorty",
+        "aquaTeenOEsquadraoForcaTotal",
+        "coragemOCaoCovarde",
+        "asTerriveisAventurasDeBillyEMandy",
+        "oSegredoAlemDoJardim"
+      ]
+    },
+    "sabado": {
+      "manha": [
+        "looneyTunesCartoons",
+        "tomEJerry",
+        "scoobyDooCadeVoce",
+        "oQueHaDeNovoScoobyDoo",
+        "asMeninasSuperpoderosas",
+        "laboratorioDeDexter",
+        "aVacaEOFrango",
+        "aMansaoFosterParaAmigosImaginarios"
+      ],
+      "tarde": [
+        "horaDeAventura",
+        "apenasUmShow",
+        "oIncrivelMundoDeGumball",
+        "stevenUniverso",
+        "irmaoDoJorel",
+        "clarencioOOtimista",
+        "ursosSemCurso",
+        "kndATurmaDoBairro",
+        "duDuduEEdu"
+      ],
+      "acao": [
+        "ben10",
+        "ben10ForcaAlienigena",
+        "ben10SupremaciaAlienigena",
+        "ben10Omniverse",
+        "osJovensTitas",
+        "ligaDaJustica",
+        "batmanASerieAnimada",
+        "samuraiJack"
+      ],
+      "noite": [
+        "coragemOCaoCovarde",
+        "asTerriveisAventurasDeBillyEMandy",
+        "oSegredoAlemDoJardim",
+        "rickAndMorty",
+        "aquaTeenOEsquadraoForcaTotal",
+        "samuraiJack"
+      ]
+    },
+    "domingo": {
+      "manha": [
+        "tomEJerry",
+        "looneyTunesCartoons",
+        "johnnyBravo",
+        "aVacaEOFrango",
+        "duDuduEEdu",
+        "asMeninasSuperpoderosas",
+        "scoobyDooCadeVoce",
+        "aMansaoFosterParaAmigosImaginarios"
+      ],
+      "tarde": [
+        "ursosSemCurso",
+        "clarencioOOtimista",
+        "irmaoDoJorel",
+        "oIncrivelMundoDeGumball",
+        "horaDeAventura",
+        "apenasUmShow",
+        "stevenUniverso"
+      ],
+      "acao": [
+        "samuraiJack",
+        "osJovensTitas",
+        "ligaDaJustica",
+        "batmanASerieAnimada",
+        "ben10",
+        "ben10Omniverse"
+      ],
+      "noite": [
+        "oSegredoAlemDoJardim",
+        "coragemOCaoCovarde",
+        "asTerriveisAventurasDeBillyEMandy",
+        "batmanASerieAnimada",
+        "rickAndMorty",
+        "aquaTeenOEsquadraoForcaTotal"
+      ]
+    }
+  }
+}
